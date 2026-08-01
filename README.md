@@ -124,6 +124,7 @@ If you do report AICc:
 ## Layout
 
 ```
+NEXT.md                               what is settled, and the open questions
 docs/01_maxent_likelihood.md          the likelihood MaxEnt actually optimises
 docs/02_kuenm_aicc_code_review.md     line-by-line reading of kuenm_aicc()
 docs/03_statistical_objections.md     penalised estimates, k, and the filter chain
