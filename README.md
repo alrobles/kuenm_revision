@@ -16,6 +16,13 @@ five-species grid of 360 fitted models.
 
 ## What the revision finds
 
+**0. The short version.** Two decisions have been travelling under one
+criterion: *how complex should the model be, given the variables* (which is what
+Warren & Seifert tested, and where AICc is a defensible heuristic), and *which
+variables, features and method should the model use* (which nobody tested, and
+where the likelihood is not even over the same data). kuenm's `delta AICc < 2`
+leg makes the second decision with evidence from the first.
+
 **1. MaxEnt does have an exact likelihood.** It is not a heuristic loss. For a
 Gibbs distribution `q(x) = exp(sum_j lambda_j f_j(x)) / Z` over the cells of the
 calibration area, the quantity MaxEnt minimises during fitting is the mean
@@ -53,7 +60,21 @@ itself, so raising it lowers `k` and shrinks the very lambdas at which the
 likelihood is evaluated. Muscarella et al. (2014) state the caveat in the
 ENMeval paper itself.
 
-**4. It changes the answer.** [`docs/04_empirical_evidence.md`](docs/04_empirical_evidence.md)
+**4. The criterion was validated on one axis and is being used on three.**
+[`docs/05_what_warren_actually_validated.md`](docs/05_what_warren_actually_validated.md)
+reads the source of the criterion. Warren & Seifert (2011) varied **only the
+regularization multiplier**, with the same 22 predictors and the default feature
+classes in every candidate, on localities simulated from a Maxent model **with
+no spatial bias**, and compared AICc against random-split AUC. They say of their
+own criterion: "We therefore make no attempt to justify AICc and BIC from first
+principles", and they warn that hinge features "are likely to be penalized more
+severely by information criteria". kuenm ranks a grid that crosses feature
+classes x regularization multipliers x **variable sets** with that criterion. A
+fixed variable set is precisely what guarantees every candidate's likelihood is
+computed over the same localities, so the code problem in row 1 above exists
+only because the method left the axis it was validated on.
+
+**5. It changes the answer.** [`docs/04_empirical_evidence.md`](docs/04_empirical_evidence.md)
 uses 5 species x 72 temperature-precipitation pairs fitted with a fixed presence
 set, fixed features and fixed beta, cross-validated on spatial blocks:
 
@@ -82,6 +103,12 @@ answers the question the AICc leg was being asked to answer. Keep the
 information criteria as diagnostics, and only compare them across candidates
 that share the presence set, the cell set and the penalty.
 
+Keep AICc where it was validated. If the decision is *how strongly to
+regularize*, with the variable set and the feature classes held fixed, Warren &
+Seifert's simulation is evidence in its favour — including for transfer to
+another time period, which is the use case where a merely discriminative model
+is least sufficient.
+
 If you do report AICc:
 
 - fix the presence set across candidates *before* fitting anything, so `m` is
@@ -101,6 +128,7 @@ docs/01_maxent_likelihood.md          the likelihood MaxEnt actually optimises
 docs/02_kuenm_aicc_code_review.md     line-by-line reading of kuenm_aicc()
 docs/03_statistical_objections.md     penalised estimates, k, and the filter chain
 docs/04_empirical_evidence.md         5 species x 72 pairs: what AICc would have picked
+docs/05_what_warren_actually_validated.md   the scope of the original validation
 R/maxent_information_criteria.R       loglik/AIC/AICc/BIC from a maxentcpp fit
 R/verify_likelihood_identity.R        numerical check of loglik = -m * loss
 analysis/compare_tss_aic.R            regenerates the tables and figures in docs/04
